@@ -37,6 +37,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string | null
           book_link?: string | null
