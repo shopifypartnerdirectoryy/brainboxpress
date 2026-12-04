@@ -18,11 +18,11 @@
 - [x] Owner confirmed: Amazon KDP, cover design, formatting, launch campaigns, author branding are available (quote-only)
 - [x] Other brief services (editing, proofreading, newsletters, ARC, translation, adaptation) — owner chose show as available
 - [ ] New homepage structure (new hero headline, 5-stage journey, testimonials empty state, final CTA)
-- [ ] Services overview page + priority service pages
-- [ ] Book Visibility Assessment form
+- [x] Services overview page + priority service pages
+- [x] Book Visibility Assessment form
 - [x] Legal pages (Privacy, Terms, Refund & Cancellation) — drafts; full payment upfront confirmed; revision count still general
-- [ ] Author resources / blog structure
-- [ ] Enquiry status tracking (lead management) + analytics
+- [x] Author resources / blog structure
+- [x] Enquiry status tracking saved with each enquiry (viewing screen not built) + analytics already on
 
 ## Waiting on the owner
 - [ ] Connect brainboxworld.net to this project (it currently shows another deployment), then switch PUBLIC_ORIGIN in src/lib/seo.ts and the sitemap/robots to it
