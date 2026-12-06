@@ -24,6 +24,22 @@
 - [x] Author resources / blog structure
 - [x] Enquiry status tracking saved with each enquiry (viewing screen not built) + analytics already on
 
+## Final enhancement brief (Dec 6)
+- [ ] Remove the external website link from the footer contact block; keep both official emails
+- [ ] Add trust builders, owner-supplied 800+ Authors Helped counter, rights/royalties and project protection
+- [ ] Add managed 26-expert directory, filters, expert messaging and quote requests
+- [ ] Expand managed portfolio with honest labels, filters and case-study fields
+- [ ] Add Limited Book Offer and connect its form to the shared enquiry/messaging flow
+- [ ] Update assessment fields and confirmation; retain secure backup and owner notification
+- [ ] Add the new five-step process without removing the existing process content
+- [ ] Add managed FAQs and Reader Growth Tools without changing existing services or prices
+- [ ] Add service What You Get, Timeline and What Happens Next content management
+- [ ] Add floating website chat with website-information answers, human routing and persistent history
+- [ ] Add genuine-review library with search, filters, pagination and genuine aggregate statistics
+- [ ] Add protected staff/admin dashboard for inbox, assignments, replies and content management
+- [ ] Import Adam A's supplied portrait; use initials for other unmapped/missing photos
+- [ ] Test forms, chat, staff permissions, filters, routes, mobile layouts and existing pricing
+
 ## Waiting on the owner
 - [ ] Connect brainboxworld.net to this project (it currently shows another deployment), then switch PUBLIC_ORIGIN in src/lib/seo.ts and the sitemap/robots to it
 - [ ] Choose visitor auto-reply route (Static Forms paid plan, or Resend free tier with a verified domain)

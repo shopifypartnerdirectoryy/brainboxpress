@@ -84,15 +84,478 @@ export type Database = {
         }
         Relationships: []
       }
+      conversations: {
+        Row: {
+          assigned_expert_id: string | null
+          client_request_id: string | null
+          created_at: string
+          human_requested: boolean
+          id: string
+          service_id: string | null
+          source: string
+          status: string
+          subject: string
+          updated_at: string
+          visitor_email: string | null
+          visitor_key: string
+          visitor_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_expert_id?: string | null
+          client_request_id?: string | null
+          created_at?: string
+          human_requested?: boolean
+          id?: string
+          service_id?: string | null
+          source?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          visitor_email?: string | null
+          visitor_key: string
+          visitor_name?: string | null
+        }
+        Update: {
+          assigned_expert_id?: string | null
+          client_request_id?: string | null
+          created_at?: string
+          human_requested?: boolean
+          id?: string
+          service_id?: string | null
+          source?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          visitor_email?: string | null
+          visitor_key?: string
+          visitor_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_assigned_expert_id_fkey"
+            columns: ["assigned_expert_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      faqs: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          published: boolean
+          question: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          published?: boolean
+          question: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          published?: boolean
+          question?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          sender_type: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          sender_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portfolio_entries: {
+        Row: {
+          after_text: string | null
+          author_name: string | null
+          before_text: string | null
+          category: string
+          created_at: string
+          genre: string | null
+          id: string
+          image_url: string | null
+          kind: string
+          published: boolean
+          result_text: string | null
+          sample_url: string | null
+          service_id: string | null
+          sort_order: number
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          what_we_did: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          after_text?: string | null
+          author_name?: string | null
+          before_text?: string | null
+          category: string
+          created_at?: string
+          genre?: string | null
+          id?: string
+          image_url?: string | null
+          kind?: string
+          published?: boolean
+          result_text?: string | null
+          sample_url?: string | null
+          service_id?: string | null
+          sort_order?: number
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          what_we_did?: string | null
+        }
+        Update: {
+          after_text?: string | null
+          author_name?: string | null
+          before_text?: string | null
+          category?: string
+          created_at?: string
+          genre?: string | null
+          id?: string
+          image_url?: string | null
+          kind?: string
+          published?: boolean
+          result_text?: string | null
+          sample_url?: string | null
+          service_id?: string | null
+          sort_order?: number
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          what_we_did?: string | null
+        }
+        Relationships: []
+      }
+      promotional_offers: {
+        Row: {
+          active: boolean
+          benefits: string[]
+          discount_percent: number
+          id: string
+          offer_key: string
+          supporting_text: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          benefits?: string[]
+          discount_percent?: number
+          id?: string
+          offer_key: string
+          supporting_text?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          benefits?: string[]
+          discount_percent?: number
+          id?: string
+          offer_key?: string
+          supporting_text?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          author_name: string
+          author_photo_path: string | null
+          book_cover_path: string | null
+          book_title: string
+          created_at: string
+          expert_id: string | null
+          genre: string
+          id: string
+          published: boolean
+          rating: number
+          review_date: string
+          review_text: string
+          service_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name: string
+          author_photo_path?: string | null
+          book_cover_path?: string | null
+          book_title: string
+          created_at?: string
+          expert_id?: string | null
+          genre: string
+          id?: string
+          published?: boolean
+          rating: number
+          review_date: string
+          review_text: string
+          service_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string
+          author_photo_path?: string | null
+          book_cover_path?: string | null
+          book_title?: string
+          created_at?: string
+          expert_id?: string | null
+          genre?: string
+          id?: string
+          published?: boolean
+          rating?: number
+          review_date?: string
+          review_text?: string
+          service_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_expert_id_fkey"
+            columns: ["expert_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_content: {
+        Row: {
+          service_id: string
+          timeline: string
+          updated_at: string
+          what_happens_next: string
+          what_you_get: string
+        }
+        ComputedFields: never
+        Insert: {
+          service_id: string
+          timeline?: string
+          updated_at?: string
+          what_happens_next?: string
+          what_you_get?: string
+        }
+        Update: {
+          service_id?: string
+          timeline?: string
+          updated_at?: string
+          what_happens_next?: string
+          what_you_get?: string
+        }
+        Relationships: []
+      }
+      site_metrics: {
+        Row: {
+          id: string
+          label: string
+          metric_key: string
+          published: boolean
+          sort_order: number
+          suffix: string
+          updated_at: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          label: string
+          metric_key: string
+          published?: boolean
+          sort_order?: number
+          suffix?: string
+          updated_at?: string
+          value?: number
+        }
+        Update: {
+          id?: string
+          label?: string
+          metric_key?: string
+          published?: boolean
+          sort_order?: number
+          suffix?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      staff_notifications: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          read: boolean
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          read?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_notifications_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          bio: string
+          category: string
+          created_at: string
+          genres: string[]
+          id: string
+          is_vetted: boolean
+          name: string
+          photo_path: string | null
+          published: boolean
+          slug: string
+          sort_order: number
+          specialty: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          category: string
+          created_at?: string
+          genres?: string[]
+          id?: string
+          is_vetted?: boolean
+          name: string
+          photo_path?: string | null
+          published?: boolean
+          slug: string
+          sort_order?: number
+          specialty: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          bio?: string
+          category?: string
+          created_at?: string
+          genres?: string[]
+          id?: string
+          is_vetted?: boolean
+          name?: string
+          photo_path?: string | null
+          published?: boolean
+          slug?: string
+          sort_order?: number
+          specialty?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      expert_review_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          average_rating: number
+          expert_id: string
+          review_count: number
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      review_stats: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "expert"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -219,6 +682,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "expert"],
+    },
   },
 } as const
