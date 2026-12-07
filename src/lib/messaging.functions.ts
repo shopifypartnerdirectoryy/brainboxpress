@@ -60,9 +60,9 @@ export const sendVisitorMessage = createServerFn({ method: "POST" })
       await supabaseAdmin
         .from("conversations")
         .update({
-          visitor_name: data.name || undefined,
-          visitor_email: data.email || undefined,
-          human_requested: data.requestHuman ? true : undefined,
+          ...(data.name ? { visitor_name: data.name } : {}),
+          ...(data.email ? { visitor_email: data.email } : {}),
+          ...(data.requestHuman ? { human_requested: true } : {}),
           status: "open",
         })
         .eq("id", conversationId)

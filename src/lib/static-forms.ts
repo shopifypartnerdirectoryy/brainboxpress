@@ -15,7 +15,7 @@ export interface EnquiryForEmail {
   fullName: string;
   email: string;
   bookTitle: string;
-  authorName: string;
+  authorName?: string | undefined;
   serviceLabel: string;
   packageLabel?: string | undefined;
   message: string;
@@ -33,6 +33,7 @@ export interface AssessmentForEmail {
   genre: string;
   publishingStage: string;
   mainConcern: string;
+  serviceLabel: string;
   details?: string | undefined;
 }
 
@@ -74,6 +75,7 @@ export function buildAssessmentPayload(apiKey: string, a: AssessmentForEmail): S
     `Genre: ${a.genre}`,
     `Publishing stage: ${a.publishingStage}`,
     `Main concern: ${a.mainConcern}`,
+    `Service needed: ${a.serviceLabel}`,
     "",
     "Additional details:",
     a.details || "None provided",

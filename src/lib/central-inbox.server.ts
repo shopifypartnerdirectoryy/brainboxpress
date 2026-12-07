@@ -6,12 +6,12 @@ export interface InboxSubmission {
   requestId: string;
   visitorKey: string;
   source: "chat" | "enquiry" | "assessment" | "offer" | "quote";
-  name?: string;
-  email?: string;
+  name?: string | undefined;
+  email?: string | undefined;
   subject: string;
   message: string;
-  serviceId?: string;
-  expertId?: string;
+  serviceId?: string | undefined;
+  expertId?: string | undefined;
 }
 
 /** Creates the durable visitor conversation and its first message. */

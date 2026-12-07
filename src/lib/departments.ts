@@ -16,7 +16,7 @@ export const DEPARTMENTS: Department[] = [
     id: "publishing",
     title: "Publishing & Book Preparation",
     summary: "Editing, proofreading, formatting, covers and publishing help — so your book is ready before it reaches readers.",
-    serviceIds: ["book-editing", "proofreading", "book-formatting", "book-cover-design", "kdp-publishing-assistance", "book-mockup"],
+    serviceIds: ["book-editing", "proofreading", "ghostwriting", "book-formatting", "book-cover-design", "kdp-publishing-assistance", "book-mockup"],
   },
   {
     id: "optimization",
@@ -36,19 +36,22 @@ export const DEPARTMENTS: Department[] = [
       "book-launch-campaign",
       "book-marketing-strategy",
       "book-challenge",
+      "launch-architecture",
+      "direct-sales-pathways",
+      "long-term-marketing-framework",
     ],
   },
   {
     id: "branding",
     title: "Author Branding & Online Presence",
     summary: "A consistent, professional author identity across your website and profiles.",
-    serviceIds: ["author-branding", "website-design", "website-redesign"],
+    serviceIds: ["author-branding", "website-design", "website-redesign", "landing-page", "website-positioning"],
   },
   {
     id: "engagement",
     title: "Reader Engagement & Retention",
     summary: "Permission-based ways to build and keep relationships with readers who chose to hear from you.",
-    serviceIds: ["author-newsletter-setup", "email-marketing", "arc-reader-coordination"],
+    serviceIds: ["author-newsletter-setup", "email-marketing", "arc-reader-coordination", "reader-magnet", "email-funnel", "arc-management", "email-audience-capture"],
   },
   {
     id: "audio",

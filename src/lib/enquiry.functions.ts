@@ -1,13 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { assessmentErrorsFrom, assessmentSchema, type AssessmentFieldErrors } from "./assessment-schema";
+import { recordInboxSubmission } from "./central-inbox.server";
+import type { ChatSession } from "./chat-session";
 import { enquirySchema, fieldErrorsFrom, MIN_FILL_TIME_MS, submissionMetaSchema, type EnquiryFieldErrors } from "./enquiry-schema";
 import { getPackage, getService } from "./services";
-import { PUBLIC_ORIGIN } from "./seo";
-import { buildAssessmentPayload, buildStaticFormsPayload, STATIC_FORMS_ENDPOINT, type StaticFormsPayload } from "./static-forms";
+import { buildAssessmentPayload, buildStaticFormsPayload } from "./static-forms";
+import { sendToStaticForms } from "./static-forms.server";
 
 export type SubmitEnquiryResult =
-  | { ok: true }
+  | { ok: true; session?: ChatSession | null }
   | { ok: false; error: string; fieldErrors?: EnquiryFieldErrors };
 
 const FAILURE_MESSAGE =
@@ -20,11 +22,7 @@ export const submitEnquiry = createServerFn({ method: "POST" })
     if (!meta.success) {
       return { ok: false, error: "Something went wrong with the form. Please refresh the page and try again." };
     }
-
-    // Spam protection: honeypot filled, or submitted implausibly fast.
-    if (meta.data.website) {
-      return { ok: true };
-    }
+    if (meta.data.website) return { ok: true };
     if (meta.data.elapsedMs < MIN_FILL_TIME_MS) {
       return { ok: false, error: "That was quick! Please take a moment to review your details, then submit again." };
     }
@@ -37,8 +35,9 @@ export const submitEnquiry = createServerFn({ method: "POST" })
     const v = parsed.data;
     const service = getService(v.service)!;
     const pkg = v.package ? getPackage(v.service, v.package) : undefined;
+    const visitorKey = meta.data.visitorKey ?? crypto.randomUUID();
 
-    // 1. Keep a backup copy so no enquiry is lost if email delivery fails.
+    // Keep the existing independent backup before attempting external delivery.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: dbError } = await supabaseAdmin.from("author_enquiries").insert({
       client_request_id: meta.data.requestId,
@@ -56,12 +55,20 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       preferred_contact: v.preferredContact || null,
       phone: v.phone || null,
     });
+    if (dbError && dbError.code !== "23505") console.error("Failed to save author enquiry", dbError.code, dbError.message);
 
-    // Same request sent twice (double click or retry) — it was already received and forwarded.
-    if (dbError?.code === "23505") return { ok: true };
-    if (dbError) console.error("Failed to save author enquiry", dbError.code, dbError.message);
+    const session = await recordInboxSubmission({
+      requestId: meta.data.requestId,
+      visitorKey,
+      source: "enquiry",
+      name: v.fullName,
+      email: v.email,
+      subject: `${service.title} enquiry — ${v.bookTitle}`,
+      message: [`Author: ${v.authorName}`, `Service: ${service.title}`, pkg ? `Package: ${pkg.name}` : "", v.message].filter(Boolean).join("\n\n"),
+      serviceId: service.id,
+    });
+    if (dbError?.code === "23505") return { ok: true, session };
 
-    // 2. Deliver the notification email through Static Forms.
     const delivered = await sendToStaticForms((apiKey) =>
       buildStaticFormsPayload(apiKey, {
         fullName: v.fullName,
@@ -78,12 +85,12 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       }),
     );
 
-    if (!delivered && dbError) return { ok: false, error: FAILURE_MESSAGE };
-    return { ok: true };
+    if (!delivered && dbError && !session) return { ok: false, error: FAILURE_MESSAGE };
+    return { ok: true, session };
   });
 
 export type SubmitAssessmentResult =
-  | { ok: true }
+  | { ok: true; session?: ChatSession | null }
   | { ok: false; error: string; fieldErrors?: AssessmentFieldErrors };
 
 export const submitAssessment = createServerFn({ method: "POST" })
@@ -103,6 +110,8 @@ export const submitAssessment = createServerFn({ method: "POST" })
       return { ok: false, error: "Please check the highlighted fields.", fieldErrors: assessmentErrorsFrom(parsed.error) };
     }
     const v = parsed.data;
+    const service = getService(v.service)!;
+    const visitorKey = meta.data.visitorKey ?? crypto.randomUUID();
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: dbError } = await supabaseAdmin.from("author_enquiries").insert({
@@ -115,56 +124,24 @@ export const submitAssessment = createServerFn({ method: "POST" })
       book_link: v.bookLink || null,
       genre: v.genre,
       publishing_stage: v.publishingStage,
-      service: "Book Visibility Assessment",
-      message: [`Main concern: ${v.mainConcern}`, v.details].filter(Boolean).join("\n\n"),
+      service: `Book Visibility Assessment — ${service.title}`,
+      message: [`Main concern: ${v.mainConcern}`, `Service needed: ${service.title}`, v.details].filter(Boolean).join("\n\n"),
     });
+    if (dbError && dbError.code !== "23505") console.error("Failed to save assessment request", dbError.code, dbError.message);
 
-    if (dbError?.code === "23505") return { ok: true };
-    if (dbError) console.error("Failed to save assessment request", dbError.code, dbError.message);
+    const session = await recordInboxSubmission({
+      requestId: meta.data.requestId,
+      visitorKey,
+      source: "assessment",
+      name: v.fullName,
+      email: v.email,
+      subject: `Free Book Assessment — ${v.bookTitle}`,
+      message: [`Service needed: ${service.title}`, `Genre: ${v.genre}`, `Main concern: ${v.mainConcern}`, v.bookLink ? `Book link: ${v.bookLink}` : "", v.details].filter(Boolean).join("\n\n"),
+      serviceId: service.id,
+    });
+    if (dbError?.code === "23505") return { ok: true, session };
 
-    const delivered = await sendToStaticForms((apiKey) => buildAssessmentPayload(apiKey, v));
-    if (!delivered && dbError) return { ok: false, error: FAILURE_MESSAGE.replace("enquiry", "request") };
-    return { ok: true };
+    const delivered = await sendToStaticForms((apiKey) => buildAssessmentPayload(apiKey, { ...v, serviceLabel: service.title }));
+    if (!delivered && dbError && !session) return { ok: false, error: FAILURE_MESSAGE.replace("enquiry", "request") };
+    return { ok: true, session };
   });
-
-async function sendToStaticForms(build: (apiKey: string) => StaticFormsPayload): Promise<boolean> {
-  const apiKey = process.env["STATIC_FORMS_API_KEY"];
-  if (!apiKey) {
-    console.error("STATIC_FORMS_API_KEY is not configured; enquiry email not sent.");
-    return false;
-  }
-  try {
-    const res = await fetch(STATIC_FORMS_ENDPOINT, {
-      method: "POST",
-      // The live server sends no browser headers by default, and Static Forms' hosting firewall
-      // rejects such requests with 403. Identify the site explicitly so submissions are accepted.
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "User-Agent": "Mozilla/5.0 (compatible; BrainboxPress-Website/1.0; +https://brainboxworld.net)",
-        Origin: PUBLIC_ORIGIN,
-        Referer: `${PUBLIC_ORIGIN}/`,
-      },
-      body: JSON.stringify(build(apiKey)),
-      signal: AbortSignal.timeout(12_000),
-    });
-    const text = await res.text();
-    if (!res.ok) {
-      console.error(`Static Forms request failed [${res.status}]: ${text.slice(0, 500)}`);
-      return false;
-    }
-    try {
-      const body = JSON.parse(text) as { success?: boolean; message?: string };
-      if (body.success === false) {
-        console.error(`Static Forms rejected the submission: ${body.message ?? text.slice(0, 500)}`);
-        return false;
-      }
-    } catch {
-      // Non-JSON 2xx body: treat as accepted.
-    }
-    return true;
-  } catch (err) {
-    console.error("Static Forms request error", err instanceof Error ? err.message : err);
-    return false;
-  }
-}

@@ -70,6 +70,8 @@ const reviewQuerySchema = z.object({
   service: z.string().trim().max(100).default(""),
   genre: z.string().trim().max(100).default(""),
   rating: z.number().int().min(0).max(5).default(0),
+  author: z.string().trim().max(100).regex(/^[\p{L}\p{N}\s'&.-]*$/u).default(""),
+  book: z.string().trim().max(100).regex(/^[\p{L}\p{N}\s'&.-]*$/u).default(""),
 });
 
 export const getPublicReviews = createServerFn({ method: "GET" })
@@ -88,6 +90,8 @@ export const getPublicReviews = createServerFn({ method: "GET" })
       const term = data.search.replace(/[%_]/g, "");
       if (term) query = query.or(`author_name.ilike.%${term}%,book_title.ilike.%${term}%`);
     }
+    if (data.author) query = query.ilike("author_name", `%${data.author.replace(/[%_]/g, "")}%`);
+    if (data.book) query = query.ilike("book_title", `%${data.book.replace(/[%_]/g, "")}%`);
     if (data.service) query = query.eq("service_id", data.service);
     if (data.genre) query = query.eq("genre", data.genre);
     if (data.rating) query = query.eq("rating", data.rating);

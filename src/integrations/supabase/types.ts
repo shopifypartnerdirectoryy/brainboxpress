@@ -212,6 +212,7 @@ export type Database = {
           before_text: string | null
           category: string
           created_at: string
+          expert_id: string | null
           genre: string | null
           id: string
           image_url: string | null
@@ -233,6 +234,7 @@ export type Database = {
           before_text?: string | null
           category: string
           created_at?: string
+          expert_id?: string | null
           genre?: string | null
           id?: string
           image_url?: string | null
@@ -253,6 +255,7 @@ export type Database = {
           before_text?: string | null
           category?: string
           created_at?: string
+          expert_id?: string | null
           genre?: string | null
           id?: string
           image_url?: string | null
@@ -267,7 +270,15 @@ export type Database = {
           updated_at?: string
           what_we_did?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_entries_expert_id_fkey"
+            columns: ["expert_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       promotional_offers: {
         Row: {
@@ -472,6 +483,7 @@ export type Database = {
           name: string
           photo_path: string | null
           published: boolean
+          service_id: string | null
           slug: string
           sort_order: number
           specialty: string
@@ -489,6 +501,7 @@ export type Database = {
           name: string
           photo_path?: string | null
           published?: boolean
+          service_id?: string | null
           slug: string
           sort_order?: number
           specialty: string
@@ -505,6 +518,7 @@ export type Database = {
           name?: string
           photo_path?: string | null
           published?: boolean
+          service_id?: string | null
           slug?: string
           sort_order?: number
           specialty?: string

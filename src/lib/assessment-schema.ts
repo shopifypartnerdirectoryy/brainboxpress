@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import { SERVICES } from "./services";
+
+const serviceIds = SERVICES.map((service) => service.id) as [string, ...string[]];
+
 /** Shared choice lists for the enquiry form and the Book Visibility Assessment. */
 export const PUBLISHING_STAGES = [
   "Still writing",
@@ -42,6 +46,7 @@ export const assessmentSchema = z.object({
     .max(255, "Please keep your email under 255 characters."),
   bookTitle: z.string().trim().min(1, "Please enter your book title.").max(200, "Please keep the title under 200 characters."),
   bookLink: optionalUrl,
+  service: z.enum(serviceIds, { errorMap: () => ({ message: "Please choose the service you need." }) }),
   genre: z.string().trim().min(1, "Please enter your book's genre.").max(100, "Please keep the genre under 100 characters."),
   publishingStage: z.enum(PUBLISHING_STAGES, { errorMap: () => ({ message: "Please choose your publishing stage." }) }),
   mainConcern: z.enum(MAIN_CONCERNS, { errorMap: () => ({ message: "Please choose what you'd most like help with." }) }),

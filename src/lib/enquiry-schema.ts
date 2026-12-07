@@ -57,6 +57,8 @@ export type EnquiryValues = z.input<typeof enquirySchema>;
 
 export const submissionMetaSchema = z.object({
   requestId: z.string().uuid(),
+  /** Optional browser chat identity, used to reconnect the visitor to this enquiry. */
+  visitorKey: z.string().uuid().optional(),
   /** Honeypot field — must stay empty. */
   website: z.string().max(200).optional().default(""),
   /** Milliseconds the visitor spent on the form before submitting. */
