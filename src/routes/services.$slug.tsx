@@ -7,6 +7,7 @@ import { EnquiryProvider, useEnquiry } from "@/components/site/enquiry-context";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { ServicePrice } from "@/components/site/ServiceCard";
+import { ServiceGuidance } from "@/components/site/ServiceGuidance";
 import { SERVICE_ICONS } from "@/components/site/service-icons";
 import { SocialPackageCard } from "@/components/site/SocialPackageCard";
 import { servicePageSchema, servicePageUrl } from "@/lib/seo";
@@ -186,6 +187,8 @@ function ServiceDetail({ service }: { service: Service }) {
           </div>
         </div>
       </section>
+
+      <ServiceGuidance service={service} />
 
       {isSocial && (
         <section aria-labelledby="packages-title" className="bg-navy py-16 text-navy-foreground lg:py-24">

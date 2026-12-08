@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { BUDGET_RANGES, CONTACT_METHODS, PUBLISHING_STAGES } from "@/lib/assessment-schema";
+import { newVisitorKey, readChatSession, saveChatSession } from "@/lib/chat-session";
 import { enquirySchema, fieldErrorsFrom, type EnquiryField, type EnquiryFieldErrors } from "@/lib/enquiry-schema";
 import { submitEnquiry } from "@/lib/enquiry.functions";
 import { getService, SERVICES } from "@/lib/services";
@@ -61,12 +62,14 @@ export function EnquiryForm() {
   const requestId = useRef<string>("");
   const startedAt = useRef<number>(0);
   const inFlight = useRef(false);
+  const visitorKey = useRef("");
   const serviceRef = useRef<HTMLSelectElement | null>(null);
   const statusRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     requestId.current = newRequestId();
     startedAt.current = Date.now();
+    visitorKey.current = readChatSession()?.visitorKey ?? newVisitorKey();
   }, []);
 
   // Pre-select the service / package chosen from a service button.
@@ -118,10 +121,11 @@ export function EnquiryForm() {
       const result = await submit({
         data: {
           values: parsed.data,
-          meta: { requestId: requestId.current, website: honeypot, elapsedMs: Date.now() - startedAt.current },
+          meta: { requestId: requestId.current, visitorKey: visitorKey.current, website: honeypot, elapsedMs: Date.now() - startedAt.current },
         },
       });
       if (result.ok) {
+        if (result.session) saveChatSession(result.session);
         setStatus({ kind: "success" });
         setValues(EMPTY);
         requestId.current = newRequestId();

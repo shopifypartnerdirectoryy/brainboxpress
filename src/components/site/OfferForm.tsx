@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { saveChatSession, newVisitorKey } from "@/lib/chat-session";
-import { offerSchema, type OfferValues } from "@/lib/communication-schema";
+import { offerSchema } from "@/lib/communication-schema";
 import { submitOfferOrQuote } from "@/lib/messaging.functions";
 import { SERVICES } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ export function OfferForm({ kind, expertId, defaultService, onSuccess }: { kind:
   const submit = useServerFn(submitOfferOrQuote);
   const uid = useId();
   const [values, setValues] = useState<Values>({ ...EMPTY, service: defaultService ?? "" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{ [K in keyof Values]?: string }>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -45,8 +45,8 @@ export function OfferForm({ kind, expertId, defaultService, onSuccess }: { kind:
     const candidate = { ...values, ...(expertId ? { expertId } : {}) };
     const parsed = offerSchema.safeParse(candidate);
     if (!parsed.success) {
-      const next: Record<string, string> = {};
-      parsed.error.issues.forEach((issue) => { const key = String(issue.path[0]); if (!next[key]) next[key] = issue.message; });
+      const next: { [K in keyof Values]?: string } = {};
+      parsed.error.issues.forEach((issue) => { const key = String(issue.path[0]) as keyof Values; if (!next[key]) next[key] = issue.message; });
       setErrors(next);
       setStatus("error");
       setMessage("Please check the highlighted fields.");
@@ -93,7 +93,7 @@ export function OfferForm({ kind, expertId, defaultService, onSuccess }: { kind:
         <TextField id={fieldId("email")} errId={`${fieldId("email")}-error`} label="Email" type="email" autoComplete="email" inputMode="email" value={values.email} error={errors.email} onChange={(value) => update("email", value)} disabled={submitting} />
         <TextField id={fieldId("bookTitle")} errId={`${fieldId("bookTitle")}-error`} label="Book Title" value={values.bookTitle} error={errors.bookTitle} onChange={(value) => update("bookTitle", value)} disabled={submitting} />
         <TextField id={fieldId("bookLink")} errId={`${fieldId("bookLink")}-error`} label="Book Link" type="url" inputMode="url" optional value={values.bookLink} error={errors.bookLink} onChange={(value) => update("bookLink", value)} disabled={submitting} />
-        <div className="sm:col-span-2"><SelectField id={fieldId("service")} errId={`${fieldId("service")}-error`} label="Service Needed" placeholder="Select a service" options={SERVICES.map((service) => service.id)} value={values.service} error={errors.service} onChange={(value) => update("service", value)} disabled={submitting} optional={false} /></div>
+        <div className="sm:col-span-2"><FieldLabel htmlFor={fieldId("service")}>Service Needed</FieldLabel><select id={fieldId("service")} value={values.service} onChange={(event) => update("service", event.target.value)} disabled={submitting} aria-invalid={!!errors.service} aria-describedby={errors.service ? `${fieldId("service")}-error` : undefined} className={inputClass}><option value="" disabled>Select a service</option>{SERVICES.map((service) => <option key={service.id} value={service.id}>{service.title}</option>)}</select><FieldError id={`${fieldId("service")}-error`} error={errors.service} /></div>
         <div className="sm:col-span-2">
           <FieldLabel htmlFor={fieldId("message")}>Message</FieldLabel>
           <textarea id={fieldId("message")} rows={4} maxLength={3000} value={values.message} onChange={(event) => update("message", event.target.value)} className={cn(inputClass, "resize-y")} aria-invalid={!!errors.message} aria-describedby={errors.message ? `${fieldId("message")}-error` : undefined} disabled={submitting} />

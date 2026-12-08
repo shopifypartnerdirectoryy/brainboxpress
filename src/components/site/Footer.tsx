@@ -42,10 +42,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/resources" className="text-sm text-navy-muted transition-colors hover:text-gold">
-                  Author Resources
-                </Link>
+                <Link to="/resources" className="text-sm text-navy-muted transition-colors hover:text-gold">Author Resources</Link>
               </li>
+              <li><Link to="/team" className="text-sm text-navy-muted transition-colors hover:text-gold">Our Experts</Link></li>
+              <li><Link to="/reviews" className="text-sm text-navy-muted transition-colors hover:text-gold">Author Reviews</Link></li>
+              <li><Link to="/portfolio" className="text-sm text-navy-muted transition-colors hover:text-gold">Past Work</Link></li>
             </ul>
           </nav>
 
@@ -78,11 +79,6 @@ export function Footer() {
               <li>
                 <a href={`mailto:${SITE.supportEmail}`} className="break-words text-navy-muted transition-colors hover:text-gold">
                   {SITE.supportEmail}
-                </a>
-              </li>
-              <li>
-                <a href={SITE.url} className="text-navy-muted transition-colors hover:text-gold">
-                  {SITE.displayUrl}
                 </a>
               </li>
             </ul>

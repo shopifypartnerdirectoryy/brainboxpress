@@ -12,6 +12,8 @@ import {
   type AssessmentFieldErrors,
 } from "@/lib/assessment-schema";
 import { submitAssessment } from "@/lib/enquiry.functions";
+import { saveChatSession, newVisitorKey, readChatSession } from "@/lib/chat-session";
+import { SERVICES } from "@/lib/services";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +25,7 @@ const EMPTY: Values = {
   email: "",
   bookTitle: "",
   bookLink: "",
+  service: "",
   genre: "",
   publishingStage: "",
   mainConcern: "",
@@ -41,11 +44,13 @@ export function AssessmentForm() {
   const requestId = useRef("");
   const startedAt = useRef(0);
   const inFlight = useRef(false);
+  const visitorKey = useRef("");
   const statusRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     requestId.current = newRequestId();
     startedAt.current = Date.now();
+    visitorKey.current = readChatSession()?.visitorKey ?? newVisitorKey();
   }, []);
 
   const submitting = status.kind === "submitting";
@@ -77,10 +82,11 @@ export function AssessmentForm() {
       const result = await submit({
         data: {
           values: parsed.data,
-          meta: { requestId: requestId.current, website: honeypot, elapsedMs: Date.now() - startedAt.current },
+          meta: { requestId: requestId.current, visitorKey: visitorKey.current, website: honeypot, elapsedMs: Date.now() - startedAt.current },
         },
       });
       if (result.ok) {
+        if (result.session) saveChatSession(result.session);
         setStatus({ kind: "success" });
         setValues(EMPTY);
         requestId.current = newRequestId();
@@ -109,8 +115,7 @@ export function AssessmentForm() {
         </span>
         <h2 className="mt-8 text-4xl text-navy">Thank you — your assessment request has been received.</h2>
         <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">
-          We'll review how your book is currently presented and reply to the email address you provided with our
-          observations and suggested next steps.
+          Thank you! An expert will review your book and reply to you through the website chat.
         </p>
         <Button type="button" variant="outlineNavy" size="xl" className="mt-10" onClick={() => setStatus({ kind: "idle" })}>
           Request another assessment
@@ -129,6 +134,7 @@ export function AssessmentForm() {
         <TextField id={fieldId("email")} errId={errId("email")} label="Email Address" type="email" autoComplete="email" inputMode="email" value={values.email} error={errors.email} onChange={(v) => update("email", v)} disabled={submitting} />
         <TextField id={fieldId("bookTitle")} errId={errId("bookTitle")} label="Book Title" value={values.bookTitle} error={errors.bookTitle} onChange={(v) => update("bookTitle", v)} disabled={submitting} />
         <TextField id={fieldId("genre")} errId={errId("genre")} label="Genre" value={values.genre} error={errors.genre} onChange={(v) => update("genre", v)} disabled={submitting} />
+        <SelectField id={fieldId("service")} errId={errId("service")} label="Service Needed" placeholder="Select a service" options={SERVICES.map((service) => service.id)} optional={false} value={values.service} error={errors.service} onChange={(v) => update("service", v)} disabled={submitting} />
         <div className="sm:col-span-2">
           <TextField id={fieldId("bookLink")} errId={errId("bookLink")} label="Book Link (Amazon, Goodreads or website)" type="url" inputMode="url" optional value={values.bookLink} error={errors.bookLink} onChange={(v) => update("bookLink", v)} disabled={submitting} />
         </div>
@@ -178,7 +184,7 @@ export function AssessmentForm() {
             </>
           ) : (
             <>
-              Request My Assessment <Send aria-hidden="true" />
+              Request Assessment <Send aria-hidden="true" />
             </>
           )}
         </Button>

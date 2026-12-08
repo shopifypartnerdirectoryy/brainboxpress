@@ -29,6 +29,13 @@
       "when": 1796661002981,
       "tag": "0003_link_experts_to_services_and_portfolio",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796725290751,
+      "tag": "0004_migration",
+      "breakpoints": true
     }
   ]
 }

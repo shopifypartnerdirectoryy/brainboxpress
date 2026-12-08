@@ -10,6 +10,11 @@ import { FeaturedServices } from "@/components/site/FeaturedServices";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
+import { TrustBuilders } from "@/components/site/TrustBuilders";
+import { ProjectProcess } from "@/components/site/ProjectProcess";
+import { TeamPreview } from "@/components/site/TeamDirectory";
+import { LimitedOffer } from "@/components/site/LimitedOffer";
+import { ReviewsPreview } from "@/components/site/ReviewsLibrary";
 import { Portfolio } from "@/components/site/Portfolio";
 import { PricingHighlights } from "@/components/site/PricingHighlights";
 import { Process } from "@/components/site/Process";
@@ -64,9 +69,14 @@ function Index() {
         <FeaturedServices />
         <Services />
         <WhyChoose />
+        <TrustBuilders />
         <Process />
+        <ProjectProcess />
         <Portfolio />
+        <TeamPreview />
         <PricingHighlights />
+        <LimitedOffer />
+        <ReviewsPreview />
         <Faq />
         <Commitment />
         <Contact />

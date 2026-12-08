@@ -84,6 +84,7 @@ describe("Book Visibility Assessment", () => {
     fullName: "Jane Doe",
     email: "jane@example.com",
     bookTitle: "My Book",
+    service: "book-editing",
     genre: "Mystery",
     publishingStage: "Recently published (under 6 months)",
     mainConcern: "Readers aren't finding my book",
@@ -102,7 +103,7 @@ describe("Book Visibility Assessment", () => {
 
   it("sends Static Forms only the apiKey, name, email, subject and message fields", () => {
     const parsed = assessmentSchema.parse(base);
-    const payload = buildAssessmentPayload("key", parsed);
+    const payload = buildAssessmentPayload("key", { ...parsed, serviceLabel: "Book Editing" });
     expect(Object.keys(payload).sort()).toEqual(["apiKey", "email", "message", "name", "subject"]);
     expect(payload.message).toContain("Main concern: Readers aren't finding my book");
   });

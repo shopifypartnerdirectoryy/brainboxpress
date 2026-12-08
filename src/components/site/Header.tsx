@@ -19,7 +19,7 @@ function SectionLink({
   ...rest
 }: {
   id: string;
-  page?: "/services" | "/resources" | "/assessment" | undefined;
+  page?: "/services" | "/resources" | "/assessment" | "/team" | "/reviews" | undefined;
   onHome: boolean;
   className?: string;
   onClick?: () => void;
@@ -113,7 +113,7 @@ export function Header({ onHome = true }: { onHome?: boolean }) {
         )}
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-6 xl:gap-8">
+          <ul className="flex items-center gap-4 xl:gap-6">
             {NAV_LINKS.map((link) => (
               <li key={link.id}>
                 <SectionLink

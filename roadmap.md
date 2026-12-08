@@ -26,7 +26,7 @@
 
 ## Final enhancement brief (Dec 6)
 - [ ] Remove the external website link from the footer contact block; keep both official emails
-- [ ] Add trust builders, owner-supplied 800+ Authors Helped counter, rights/royalties and project protection
+- [ ] Add trust builders, owner-supplied 800+ Authors Helped and 1,045 Books Completed counters, rights/royalties and project protection
 - [ ] Add managed 26-expert directory, filters, expert messaging and quote requests
 - [ ] Expand managed portfolio with honest labels, filters and case-study fields
 - [ ] Add Limited Book Offer and connect its form to the shared enquiry/messaging flow
@@ -37,7 +37,7 @@
 - [ ] Add floating website chat with website-information answers, human routing and persistent history
 - [ ] Add genuine-review library with search, filters, pagination and genuine aggregate statistics
 - [ ] Add protected staff/admin dashboard for inbox, assignments, replies and content management
-- [ ] Import Adam A's supplied portrait; use initials for other unmapped/missing photos
+- [ ] Import Adam A's supplied portrait; shuffle unique female portraits among female experts (owner-approved Dec 8); initials for unassigned photos
 - [ ] Test forms, chat, staff permissions, filters, routes, mobile layouts and existing pricing
 
 ## Waiting on the owner

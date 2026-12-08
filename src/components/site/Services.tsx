@@ -9,6 +9,7 @@ import { getService, SERVICES, SOCIAL_MEDIA_PACKAGES, type ServiceId } from "@/l
 
 import { EmailMarketingPanel } from "./EmailMarketingPanel";
 import { Reveal } from "./Reveal";
+import { ReaderGrowthTools } from "./ReaderGrowthTools";
 import { SectionHeading } from "./SectionHeading";
 import { ServiceCard } from "./ServiceCard";
 import { SERVICE_ICONS } from "./service-icons";
@@ -100,6 +101,8 @@ export function Services() {
         <div className="mt-6">
           <CardGrid ids={ROW_TWO} />
         </div>
+
+        <ReaderGrowthTools />
 
         <Reveal className="mt-16 border-t-2 border-gold bg-card p-7 shadow-editorial sm:p-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

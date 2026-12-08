@@ -1,6 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { emailMarketingPrice, formatPrice, getService } from "@/lib/services";
 import { SITE } from "@/lib/site";
+import { usePublicContent } from "@/hooks/use-public-content";
 
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
@@ -56,6 +57,8 @@ export const FAQS: { q: string; a: string }[] = [
 ];
 
 export function Faq() {
+  const { data } = usePublicContent();
+  const items = data?.faqs.length ? data.faqs.map((faq) => ({ q: faq.question, a: faq.answer })) : FAQS;
   return (
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 bg-card py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
@@ -73,7 +76,7 @@ export function Faq() {
         </Reveal>
         <Reveal>
           <Accordion type="single" collapsible className="border-t border-border">
-            {FAQS.map((f, i) => (
+            {items.map((f, i) => (
               <AccordionItem key={f.q} value={`faq-${i}`} className="border-border">
                 <AccordionTrigger className="py-5 text-left font-serif text-xl text-navy hover:no-underline sm:text-2xl [&>svg]:text-gold-deep">
                   {f.q}

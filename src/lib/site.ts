@@ -28,12 +28,14 @@ export const SOCIALS: { id: SocialId; label: string; href: string }[] = [
  * Main navigation. Entries with `page` open their own page; the rest scroll to a homepage section
  * (ids match section ids on the homepage).
  */
-export const NAV_LINKS: { id: string; label: string; page?: "/services" | "/resources" | "/assessment" }[] = [
+export const NAV_LINKS: { id: string; label: string; page?: "/services" | "/resources" | "/assessment" | "/team" | "/reviews" }[] = [
   { id: "about", label: "About" },
   { id: "services", label: "Services", page: "/services" },
   { id: "pricing", label: "Pricing" },
   { id: "portfolio", label: "Portfolio" },
+  { id: "team", label: "Team", page: "/team" },
   { id: "resources", label: "Resources", page: "/resources" },
+  { id: "reviews", label: "Reviews", page: "/reviews" },
   { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
 ];
