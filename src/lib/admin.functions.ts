@@ -77,19 +77,22 @@ export const assignConversation = createServerFn({ method: "POST" }).middleware(
 
 export const saveTeamMember = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => teamSchema.parse(input)).handler(async ({ data, context }) => {
   const admin = await requireAdmin(context.supabase, context.userId);
-  const { error } = await admin.from("team_members").upsert(data);
+  const { id, ...values } = data;
+  const { error } = await admin.from("team_members").upsert({ ...values, ...(id ? { id } : {}) });
   if (error) throw new Error(error.message);
   return { ok: true };
 });
 export const savePortfolioEntry = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => portfolioSchema.parse(input)).handler(async ({ data, context }) => {
   const admin = await requireAdmin(context.supabase, context.userId);
-  const { error } = await admin.from("portfolio_entries").upsert(data);
+  const { id, ...values } = data;
+  const { error } = await admin.from("portfolio_entries").upsert({ ...values, ...(id ? { id } : {}) });
   if (error) throw new Error(error.message);
   return { ok: true };
 });
 export const saveReview = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => reviewSchema.parse(input)).handler(async ({ data, context }) => {
   const admin = await requireAdmin(context.supabase, context.userId);
-  const { error } = await admin.from("reviews").upsert(data);
+  const { id, ...values } = data;
+  const { error } = await admin.from("reviews").upsert({ ...values, ...(id ? { id } : {}) });
   if (error) throw new Error(error.message);
   return { ok: true };
 });
@@ -101,7 +104,8 @@ export const importReviews = createServerFn({ method: "POST" }).middleware([requ
 });
 export const saveFaq = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => faqSchema.parse(input)).handler(async ({ data, context }) => {
   const admin = await requireAdmin(context.supabase, context.userId);
-  const { error } = await admin.from("faqs").upsert(data);
+  const { id, ...values } = data;
+  const { error } = await admin.from("faqs").upsert({ ...values, ...(id ? { id } : {}) });
   if (error) throw new Error(error.message);
   return { ok: true };
 });

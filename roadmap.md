@@ -36,7 +36,7 @@
 - [ ] Add service What You Get, Timeline and What Happens Next content management
 - [ ] Add floating website chat with website-information answers, human routing and persistent history
 - [ ] Add genuine-review library with search, filters, pagination and genuine aggregate statistics
-- [ ] Add protected staff/admin dashboard for inbox, assignments, replies and content management
+- [ ] Add protected staff/admin dashboard for inbox, assignments, replies and content management; first administrator: brainboxpress@gmail.com (owner-approved Dec 11)
 - [ ] Import Adam A's supplied portrait; shuffle unique female portraits among female experts (owner-approved Dec 8); initials for unassigned photos
 - [ ] Test forms, chat, staff permissions, filters, routes, mobile layouts and existing pricing
 

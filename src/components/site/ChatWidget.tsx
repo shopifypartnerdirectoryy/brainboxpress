@@ -58,7 +58,7 @@ export function ChatWidget() {
   const history = useQuery({
     queryKey: ["visitor-chat", session?.conversationId],
     enabled: open && !!session,
-    queryFn: () => fetchHistory({ data: { conversationId: session!.conversationId, visitorKey: session!.visitorKey } }),
+    queryFn: () => { if (!session) throw new Error("No conversation selected"); return fetchHistory({ data: session }); },
     refetchInterval: open ? 10_000 : false,
   });
   const messages = history.data?.messages ?? [];
@@ -139,7 +139,7 @@ export function ChatWidget() {
       <Dialog open={quoteOpen} onOpenChange={setQuoteOpen}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader><DialogTitle className="font-serif text-3xl text-navy">Request a Quote{expert ? ` from ${expert.name}` : ""}</DialogTitle><DialogDescription>{expert ? `${expert.specialty}. Your request will be saved in the website chat.` : "Tell us about your project."}</DialogDescription></DialogHeader>
-          {expert && <OfferForm kind="quote" expertId={expert.id} defaultService={expert.service_id ?? undefined} onSuccess={() => { setQuoteOpen(false); setOpen(true); }} />}
+          {expert && <OfferForm kind="quote" expertId={expert.id} {...(expert.service_id ? { defaultService: expert.service_id } : {})} onSuccess={() => { setQuoteOpen(false); setOpen(true); }} />}
         </DialogContent>
       </Dialog>
     </>
