@@ -1,4 +1,4 @@
-import { Globe, LifeBuoy, Mail } from "lucide-react";
+import { LifeBuoy, Mail } from "lucide-react";
 
 import { SITE } from "@/lib/site";
 
@@ -9,7 +9,6 @@ import { SocialLinks } from "./SocialIcons";
 
 export function Contact() {
   const details = [
-    { icon: Globe, label: "Website", value: SITE.displayUrl, href: SITE.url },
     { icon: Mail, label: "General Enquiries", value: SITE.generalEmail, href: `mailto:${SITE.generalEmail}` },
     { icon: LifeBuoy, label: "Customer Support", value: SITE.supportEmail, href: `mailto:${SITE.supportEmail}` },
   ];

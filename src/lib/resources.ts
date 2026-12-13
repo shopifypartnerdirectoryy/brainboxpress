@@ -32,6 +32,17 @@ export interface Article {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "book-launch-roadmap-checklist", title: "Launch Roadmap Checklist", category: "Book Launch Strategies",
+    excerpt: "A practical checklist for book preparation, launch planning, review and ongoing reader engagement.", readingMinutes: 3, published: "2026-12-11",
+    seo: { title: "Free Book Launch Roadmap Checklist | BrainboxPress", description: "A free book launch checklist covering manuscript preparation, presentation, reader outreach, review and post-launch planning." },
+    sections: [
+      { heading: "Prepare your book", paragraphs: ["Confirm your manuscript, cover and formatted files are ready before setting a release date."], bullets: ["Complete agreed editing and proofreading", "Approve the final cover and interior", "Check book title, author name and description", "Review your retailer listing and proof copies"] },
+      { heading: "Plan your launch", paragraphs: ["Agree a realistic scope, budget and timeline. Keep promotional promises accurate."], bullets: ["Identify your readers and main channels", "Prepare a launch calendar", "Organise optional advance reader copies", "Prepare promotional graphics, emails and book links"] },
+      { heading: "Review and launch", paragraphs: ["Review all public-facing materials before use, then check your live purchase and sign-up paths."], bullets: ["Approve final promotional assets", "Test purchase and reader sign-up links", "Confirm scheduled activities", "Keep approved files and permissions"] },
+      { heading: "Continue after launch", paragraphs: ["Review what happened and choose sustainable next steps; no checklist guarantees sales or rankings."], bullets: ["Review available campaign data", "Thank participating readers without requiring positive reviews", "Plan ongoing permission-based communication", "Adjust future activities to your goals and capacity"] }
+    ]
+  },
+  {
     slug: "write-a-compelling-book-description",
     title: "Write a Book Description That Helps Readers Choose",
     category: "Book Marketing",

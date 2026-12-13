@@ -36,6 +36,20 @@
       "when": 1796725290751,
       "tag": "0004_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797129795063,
+      "tag": "0005_approve_first_administrator",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797129898540,
+      "tag": "0006_fix_staff_notifications_for_new_conversations",
+      "breakpoints": true
     }
   ]
 }

@@ -134,7 +134,7 @@ export function AssessmentForm() {
         <TextField id={fieldId("email")} errId={errId("email")} label="Email Address" type="email" autoComplete="email" inputMode="email" value={values.email} error={errors.email} onChange={(v) => update("email", v)} disabled={submitting} />
         <TextField id={fieldId("bookTitle")} errId={errId("bookTitle")} label="Book Title" value={values.bookTitle} error={errors.bookTitle} onChange={(v) => update("bookTitle", v)} disabled={submitting} />
         <TextField id={fieldId("genre")} errId={errId("genre")} label="Genre" value={values.genre} error={errors.genre} onChange={(v) => update("genre", v)} disabled={submitting} />
-        <SelectField id={fieldId("service")} errId={errId("service")} label="Service Needed" placeholder="Select a service" options={SERVICES.map((service) => service.id)} optional={false} value={values.service} error={errors.service} onChange={(v) => update("service", v)} disabled={submitting} />
+        <SelectField id={fieldId("service")} errId={errId("service")} label="Service Needed" placeholder="Select a service" options={SERVICES.map((service) => service.title)} optional={false} value={SERVICES.find((service) => service.id === values.service)?.title ?? ""} error={errors.service} onChange={(v) => update("service", SERVICES.find((service) => service.title === v)?.id ?? "")} disabled={submitting} />
         <div className="sm:col-span-2">
           <TextField id={fieldId("bookLink")} errId={errId("bookLink")} label="Book Link (Amazon, Goodreads or website)" type="url" inputMode="url" optional value={values.bookLink} error={errors.bookLink} onChange={(v) => update("bookLink", v)} disabled={submitting} />
         </div>
@@ -142,7 +142,7 @@ export function AssessmentForm() {
         <SelectField id={fieldId("mainConcern")} errId={errId("mainConcern")} label="Main Concern" placeholder="What would you most like help with?" options={MAIN_CONCERNS} optional={false} value={values.mainConcern} error={errors.mainConcern} onChange={(v) => update("mainConcern", v)} disabled={submitting} />
         <div className="sm:col-span-2">
           <FieldLabel htmlFor={fieldId("details")} optional>
-            Anything Else We Should Know
+            Message
           </FieldLabel>
           <textarea
             id={fieldId("details")}

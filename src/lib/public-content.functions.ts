@@ -36,7 +36,7 @@ export const getPublicContent = createServerFn({ method: "GET" }).handler(async 
   ]);
 
   const errors = [team.error, portfolio.error, metrics.error, offers.error, faqs.error, serviceContent.error, reviewStats.error, expertStats.error].filter(Boolean);
-  errors.forEach((error) => console.error("Public content read failed", error!.code, error!.message));
+  errors.forEach((error) => console.error("Public content read failed", error?.code, error?.message));
 
   const teamRows = team.data ?? [];
   const portfolioRows = portfolio.data ?? [];
