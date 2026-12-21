@@ -16,6 +16,7 @@ export function TrustBuilders() {
         <Reveal>
           <SectionHeading
             id="trust-title"
+            tone="light"
             eyebrow="Why Authors Can Work With Confidence"
             title={<>Specialists, clear terms and <em className="italic text-gold">your ownership.</em></>}
             intro="Every project is assigned to a specialist in the relevant service, with a clear quote and client approval before final delivery."

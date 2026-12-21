@@ -14,6 +14,7 @@ export const sendVisitorMessage = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let conversationId = data.conversationId;
     let source = "chat";
+    let humanConversation = false;
 
     if (conversationId) {
       const { data: existing, error } = await supabaseAdmin
@@ -24,6 +25,7 @@ export const sendVisitorMessage = createServerFn({ method: "POST" })
         .single();
       if (error || !existing) return { ok: false as const, error: "We could not find this conversation. Please start a new one." };
       source = existing.source;
+      humanConversation = existing.human_requested || !!existing.assigned_expert_id;
       if (data.expertId && existing.assigned_expert_id !== data.expertId) {
         const { error: assignError } = await supabaseAdmin
           .from("conversations")
@@ -69,7 +71,7 @@ export const sendVisitorMessage = createServerFn({ method: "POST" })
         .eq("visitor_key", data.visitorKey);
     }
 
-    if (!data.expertId && source === "chat") {
+    if (!data.expertId && source === "chat" && (!humanConversation || data.requestHuman)) {
       const answer = data.requestHuman
         ? "Thank you — this conversation is now marked for a human expert. Your message history is saved here."
         : answerWebsiteQuestion(data.message);
@@ -138,6 +140,7 @@ export const submitOfferOrQuote = createServerFn({ method: "POST" })
       serviceId: service.id,
       expertId: data.values.expertId,
     });
+    if (backupError?.code === "23505") return { ok: true as const, session };
     if (!session && backupError) return { ok: false as const, error: "We could not save your request. Please try again." };
 
     const delivered = await sendToStaticForms((apiKey) =>

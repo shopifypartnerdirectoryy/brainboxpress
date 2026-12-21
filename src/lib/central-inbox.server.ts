@@ -28,7 +28,7 @@ export async function recordInboxSubmission(input: InboxSubmission) {
       source: input.source,
       service_id: input.serviceId || null,
       assigned_expert_id: input.expertId || null,
-      human_requested: input.source !== "chat",
+      human_requested: input.source !== "chat" || !!input.expertId,
       status: "open",
     })
     .select("id")
@@ -39,6 +39,7 @@ export async function recordInboxSubmission(input: InboxSubmission) {
       .from("conversations")
       .select("id")
       .eq("client_request_id", input.requestId)
+      .eq("visitor_key", input.visitorKey)
       .single();
     return existing ? { conversationId: existing.id, visitorKey: input.visitorKey } : null;
   }
@@ -52,7 +53,10 @@ export async function recordInboxSubmission(input: InboxSubmission) {
     sender_type: "visitor",
     body: input.message,
   });
-  if (messageError) console.error("Failed to save initial inbox message", messageError.code, messageError.message);
+  if (messageError) {
+    console.error("Failed to save initial inbox message", messageError.code, messageError.message);
+    return null;
+  }
   return { conversationId: conversation.id, visitorKey: input.visitorKey };
 }
 

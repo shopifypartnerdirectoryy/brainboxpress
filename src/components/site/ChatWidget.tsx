@@ -59,7 +59,7 @@ export function ChatWidget() {
     queryKey: ["visitor-chat", session?.conversationId],
     enabled: open && !!session,
     queryFn: () => { if (!session) throw new Error("No conversation selected"); return fetchHistory({ data: session }); },
-    refetchInterval: open ? 10_000 : false,
+    refetchInterval: open ? 5_000 : false,
   });
   const messages = history.data?.messages ?? [];
 
@@ -105,15 +105,15 @@ export function ChatWidget() {
         <MessageCircle className="h-6 w-6" aria-hidden="true" />
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="bottom-0 right-0 top-auto left-auto flex h-[min(44rem,100dvh)] w-full translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-gold border-t-4 p-0 sm:bottom-5 sm:right-5 sm:h-[min(42rem,calc(100dvh-2.5rem))] sm:max-w-md">
+        <DialogContent className="bottom-0 right-0 top-auto left-auto flex h-[min(44rem,100dvh)] w-full translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-gold border-t-4 p-0 sm:bottom-5 sm:right-5 sm:h-[min(42rem,calc(100dvh-2.5rem))] sm:max-w-md [&>button]:text-gold">
           <DialogHeader className="shrink-0 border-b border-navy-foreground/15 bg-navy p-5 text-left text-navy-foreground">
-            <div className="flex items-center gap-4"><Logo className="h-10 w-auto" /></div>
+            <div className="inline-flex self-start rounded-sm bg-background px-3 py-1"><Logo className="h-10 w-auto" /></div>
             <DialogTitle className="mt-2 font-serif text-2xl text-navy-foreground">{expert ? `Message ${expert.name}` : "BrainboxPress Author Support"}</DialogTitle>
             <DialogDescription className="text-navy-muted">{expert ? expert.specialty : "Ask about services, pricing, your book or a specific expert."}</DialogDescription>
           </DialogHeader>
           <Conversation className="min-h-0 flex-1 bg-background">
             <ConversationContent className="gap-5 p-4">
-              {!messages.length && <ConversationEmptyState title="How can we help with your book?" description="Your conversation is saved on this browser so you can return to expert replies." icon={<Logo className="h-12 w-auto" />} />}
+              {!messages.length && <ConversationEmptyState title="How can we help with your book?" description="Your messages are saved securely. This browser remembers your conversation so you can return to expert replies." icon={<Logo className="h-12 w-auto" />} />}
               {messages.map((message) => {
                 const from = message.sender_type === "visitor" ? "user" : "assistant";
                 const label = message.sender_type === "visitor" ? "You" : message.sender_type === "bot" ? "BrainboxPress Guide" : message.sender_type === "expert" ? (expert?.name ?? "Your BrainboxPress Expert") : "BrainboxPress Team";

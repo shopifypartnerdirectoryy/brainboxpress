@@ -45,7 +45,7 @@ export const getStaffDashboard = createServerFn({ method: "GET" }).middleware([r
   if (!isAdmin) return { isAdmin, isExpert, team: team.data ?? [], portfolio: [], reviews: [], metrics: [], offers: [], faqs: [], serviceContent: [], conversations: conversations.data ?? [], ownProfile: ownProfile.data };
   const [portfolio, reviews, metrics, offers, faqs, serviceContent] = await Promise.all([
     context.supabase.from("portfolio_entries").select("*").order("sort_order"),
-    context.supabase.from("reviews").select("*").order("review_date", { ascending: false }).range(0, 4999),
+    context.supabase.from("reviews").select("*").order("review_date", { ascending: false }).limit(25),
     context.supabase.from("site_metrics").select("*").order("sort_order"),
     context.supabase.from("promotional_offers").select("*"),
     context.supabase.from("faqs").select("*").order("sort_order"),
@@ -80,6 +80,10 @@ export const saveTeamMember = createServerFn({ method: "POST" }).middleware([req
   const { id, ...values } = data;
   const { error } = await admin.from("team_members").upsert({ ...values, ...(id ? { id } : {}) });
   if (error) throw new Error(error.message);
+  if (values.user_id) {
+    const { error: roleError } = await admin.from("user_roles").upsert({ user_id: values.user_id, role: "expert" }, { onConflict: "user_id,role" });
+    if (roleError) throw new Error("The expert account could not be approved. Check the account ID.");
+  }
   return { ok: true };
 });
 export const savePortfolioEntry = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => portfolioSchema.parse(input)).handler(async ({ data, context }) => {
@@ -132,4 +136,29 @@ export const deleteContent = createServerFn({ method: "POST" }).middleware([requ
   const { error } = await admin.from(data.table).delete().eq("id", data.id);
   if (error) throw new Error(error.message);
   return { ok: true };
+});
+
+export const getAdminReviews = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ page: z.number().int().min(1), search: z.string().trim().max(100), service: z.string().max(100), published: z.enum(["all", "published", "unpublished"]) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context.supabase, context.userId);
+    let query = context.supabase.from("reviews").select("*", { count: "exact" });
+    if (data.search) query = query.ilike("author_name", `%${data.search.replace(/[%_]/g, "")}%`);
+    if (data.service !== "all") query = query.eq("service_id", data.service);
+    if (data.published !== "all") query = query.eq("published", data.published === "published");
+    const { data: rows, count, error } = await query.order("review_date", { ascending: false }).order("id").range((data.page - 1) * 25, data.page * 25 - 1);
+    if (error) throw new Error("Review search failed");
+    return { rows: rows ?? [], count: count ?? 0 };
+  });
+
+export const exportAllReviews = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await requireAdmin(context.supabase, context.userId);
+  const rows: Database["public"]["Tables"]["reviews"]["Row"][] = [];
+  for (;;) {
+    const { data, error } = await context.supabase.from("reviews").select("*").order("id").range(rows.length, rows.length + 499);
+    if (error) throw new Error("Export failed; no file was generated");
+    if (!data?.length) break;
+    rows.push(...data);
+  }
+  return rows;
 });
