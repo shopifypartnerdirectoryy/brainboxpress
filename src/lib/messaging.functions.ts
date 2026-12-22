@@ -80,7 +80,7 @@ export const sendVisitorMessage = createServerFn({ method: "POST" })
     return { ok: true as const, conversationId, visitorKey: data.visitorKey };
   });
 
-export const getVisitorHistory = createServerFn({ method: "GET" })
+export const getVisitorHistory = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => visitorHistorySchema.parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

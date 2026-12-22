@@ -151,14 +151,11 @@ export const getAdminReviews = createServerFn({ method: "GET" }).middleware([req
     return { rows: rows ?? [], count: count ?? 0 };
   });
 
-export const exportAllReviews = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  await requireAdmin(context.supabase, context.userId);
-  const rows: Database["public"]["Tables"]["reviews"]["Row"][] = [];
-  for (;;) {
-    const { data, error } = await context.supabase.from("reviews").select("*").order("id").range(rows.length, rows.length + 499);
+export const exportAllReviews = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ offset: z.number().int().min(0) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context.supabase, context.userId);
+    const { data: rows, error } = await context.supabase.from("reviews").select("*").order("id").range(data.offset, data.offset + 499);
     if (error) throw new Error("Export failed; no file was generated");
-    if (!data?.length) break;
-    rows.push(...data);
-  }
-  return rows;
-});
+    return rows ?? [];
+  });
