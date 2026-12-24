@@ -138,9 +138,29 @@ export const saveReview = createServerFn({ method: "POST" }).middleware([require
 });
 export const importReviews = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => z.object({ rows: z.array(reviewSchema.omit({ id: true })).min(1).max(1000) }).parse(input)).handler(async ({ data, context }) => {
   const admin = await requireAdmin(context.supabase, context.userId);
-  const { error } = await admin.from("reviews").insert(data.rows);
+  const normalize = (value: string) => value.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+  const incoming = new Map<string, (typeof data.rows)[number]>();
+  for (const row of data.rows) {
+    const key = normalize(row.review_text);
+    if (!incoming.has(key)) incoming.set(key, row);
+  }
+
+  const existingTexts = new Set<string>();
+  for (let offset = 0; ; offset += 1000) {
+    const { data: batch, error } = await admin.from("reviews").select("review_text").range(offset, offset + 999);
+    if (error) throw new Error("Could not check existing reviews for duplicates");
+    for (const row of batch ?? []) existingTexts.add(normalize(row.review_text));
+    if (!batch || batch.length < 1000) break;
+  }
+
+  const rowsToInsert = [...incoming.entries()]
+    .filter(([key]) => !existingTexts.has(key))
+    .map(([, row]) => row);
+  const skipped = data.rows.length - rowsToInsert.length;
+  if (!rowsToInsert.length) return { ok: true, count: 0, skipped };
+  const { error } = await admin.from("reviews").insert(rowsToInsert);
   if (error) throw new Error(error.message);
-  return { ok: true, count: data.rows.length };
+  return { ok: true, count: rowsToInsert.length, skipped };
 });
 export const saveFaq = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => faqSchema.parse(input)).handler(async ({ data, context }) => {
   const admin = await requireAdmin(context.supabase, context.userId);
