@@ -2,16 +2,13 @@
 export const SITE = {
   name: "BrainboxPress",
   tagline: "A World of Discoverability & Growth",
-  url: "https://brainboxworld.net",
+  url: "https://www.brainboxworld.net",
   displayUrl: "brainboxworld.net",
   generalEmail: "hello@brainboxworld.net",
   supportEmail: "support@brainboxworld.net",
-  /**
-   * Share image and logo are served from the published Lovable address, which always resolves
-   * (and keeps working after brainboxworld.net is connected to this project).
-   */
-  ogImage: "https://brainboxpress.lovable.app/og-image.jpg",
-  logoImage: "https://brainboxpress.lovable.app/apple-touch-icon.png",
+  /** Public assets are served from the verified production domain. */
+  ogImage: "https://www.brainboxworld.net/og-image.jpg",
+  logoImage: "https://www.brainboxworld.net/apple-touch-icon.png",
 } as const;
 
 export type SocialId = "facebook" | "instagram" | "tiktok" | "x" | "linkedin";
