@@ -50,6 +50,13 @@
       "when": 1797129898540,
       "tag": "0006_fix_staff_notifications_for_new_conversations",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798112250000,
+      "tag": "0007_allow_incomplete_review_metadata",
+      "breakpoints": true
     }
   ]
 }
