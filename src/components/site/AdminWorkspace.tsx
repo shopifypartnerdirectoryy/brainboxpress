@@ -97,16 +97,76 @@ export function AdminWorkspace() {
   };
 
   const importCsv = async (file: File | undefined) => {
-    if (!file) return; if (file.size > 10 * 1024 * 1024) { toast.error("CSV must be under 10 MB."); return; }
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { toast.error("CSV must be under 10 MB."); return; }
     setBusy(true);
     try {
-      const parsed = Papa.parse<Record<string, string>>(await file.text(), { header: true, skipEmptyLines: true });
-      if (parsed.errors.length) throw new Error("Invalid CSV");
-      const rows = parsed.data.map((row) => ({ ...DEFAULTS.reviews, ...row, rating: Number(row['rating']), published: false, expert_id: row['expert_id'] || null, author_photo_path: row['author_photo_path'] || null, book_cover_path: row['book_cover_path'] || null }));
-      for (let offset = 0; offset < rows.length; offset += 1000) await importReviewFn({ data: { rows: rows.slice(offset, offset + 1000) } });
-      toast.success(`${rows.length} reviews imported as unpublished records`); await refresh();
-    } catch { toast.error("Import failed. Include author_name, book_title, genre, service_id, review_text, rating and review_date columns."); }
-    finally { setBusy(false); }
+      const parsed = Papa.parse<Record<string, string>>(await file.text(), { header: true, skipEmptyLines: true, transformHeader: (header) => header.trim().toLowerCase() });
+      if (parsed.errors.length) throw new Error("The CSV could not be read. Please check its formatting.");
+      if (!parsed.data.length) throw new Error("The CSV contains no review records.");
+
+      const rows = parsed.data.map((source, index) => {
+        const row = Object.fromEntries(Object.entries(source).map(([key, value]) => [key, (value ?? "").trim()])) as Record<string, string>;
+        const serviceText = row.service_id || row.service || row.service_category || row.suggested_service_category || "";
+        const matchedService = SERVICES.find((item) => item.id === serviceText || item.title.toLowerCase() === serviceText.toLowerCase());
+        const serviceId = matchedService?.id || row.service_id || "";
+        const rating = row.rating ? Number(row.rating) : NaN;
+        const missing = [
+          !row.author_name && "author_name",
+          !row.book_title && "book_title",
+          !row.genre && "genre",
+          !serviceId && "service_id (or a recognised service name)",
+          !row.review_text && "review_text",
+          (!Number.isInteger(rating) || rating < 1 || rating > 5) && "rating (1–5)",
+          !/^\\d{4}-\\d{2}-\\d{2}$/.test(row.review_date || "") && "review_date (YYYY-MM-DD)",
+        ].filter(Boolean);
+        return {
+          index: index + 2,
+          missing,
+          values: {
+            ...DEFAULTS.reviews,
+            author_name: row.author_name || "",
+            book_title: row.book_title || "",
+            genre: row.genre || "",
+            service_id: serviceId,
+            review_text: row.review_text || "",
+            rating,
+            review_date: row.review_date || "",
+            published: false,
+            expert_id: row.expert_id || null,
+            author_photo_path: row.author_photo_path || null,
+            book_cover_path: row.book_cover_path || null,
+          },
+        };
+      });
+
+      const invalid = rows.filter((row) => row.missing.length);
+      if (invalid.length) {
+        const details = [...new Set(invalid.flatMap((row) => row.missing))].join(", ");
+        throw new Error(`No reviews were imported. ${invalid.length} row(s) need these fields: ${details}. Your original file has been left unchanged.`);
+      }
+
+      const ready = rows.map((row) => row.values);
+      const unique = new Map<string, typeof ready[number]>();
+      for (const row of ready) {
+        const key = String(row.review_text).trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+        if (!unique.has(key)) unique.set(key, row);
+      }
+      let imported = 0;
+      let skipped = ready.length - unique.size;
+      const uniqueRows = [...unique.values()];
+      for (let offset = 0; offset < uniqueRows.length; offset += 1000) {
+        const result = await importReviewFn({ data: { rows: uniqueRows.slice(offset, offset + 1000) } });
+        imported += result.count;
+        skipped += result.skipped;
+      }
+      toast.success(`${imported} reviews imported as unpublished records; ${skipped} duplicate(s) skipped`);
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Import failed. Check the review CSV fields and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const exportCsv = async () => {
