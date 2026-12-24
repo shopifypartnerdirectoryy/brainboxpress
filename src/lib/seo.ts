@@ -1,9 +1,8 @@
-// Head-metadata helpers. Canonical / og:url use the published address that serves this project today;
-// switch PUBLIC_ORIGIN to https://brainboxworld.net once that domain is connected to this project.
+// Head-metadata helpers. Canonical / og:url use the verified production domain.
 import { priceSummary, SERVICES, type Service } from "./services";
 import { SITE, SOCIALS } from "./site";
 
-export const PUBLIC_ORIGIN = "https://brainboxpress.lovable.app";
+export const PUBLIC_ORIGIN = "https://www.brainboxworld.net";
 
 const ORG_ID = `${PUBLIC_ORIGIN}/#organization`;
 
