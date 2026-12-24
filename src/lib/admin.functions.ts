@@ -54,15 +54,41 @@ export const getStaffDashboard = createServerFn({ method: "GET" }).middleware([r
   return { isAdmin, isExpert, team: team.data ?? [], portfolio: portfolio.data ?? [], reviews: reviews.data ?? [], metrics: metrics.data ?? [], offers: offers.data ?? [], faqs: faqs.data ?? [], serviceContent: serviceContent.data ?? [], conversations: conversations.data ?? [], ownProfile: ownProfile.data };
 });
 
+async function requireConversationAccess(db: SupabaseClient<Database>, userId: string, conversationId: string) {
+  const [{ data: isAdmin }, { data: isExpert }] = await Promise.all([
+    db.rpc("has_role", { _user_id: userId, _role: "admin" }),
+    db.rpc("has_role", { _user_id: userId, _role: "expert" }),
+  ]);
+  if (isAdmin) return "admin" as const;
+  if (!isExpert) throw new Error("Staff access required");
+
+  const { data: conversation, error: conversationError } = await db
+    .from("conversations")
+    .select("assigned_expert_id")
+    .eq("id", conversationId)
+    .maybeSingle();
+  if (conversationError || !conversation?.assigned_expert_id) throw new Error("Conversation not available");
+
+  const { data: profile, error: profileError } = await db
+    .from("team_members")
+    .select("id")
+    .eq("id", conversation.assigned_expert_id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (profileError || !profile) throw new Error("Conversation not available");
+  return "expert" as const;
+}
+
 export const getStaffMessages = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => z.object({ conversationId: idSchema }).parse(input)).handler(async ({ data, context }) => {
+  await requireConversationAccess(context.supabase, context.userId, data.conversationId);
   const { data: messages, error } = await context.supabase.from("messages").select("id, sender_type, body, created_at").eq("conversation_id", data.conversationId).order("created_at").limit(1000);
   if (error) throw new Error("Conversation not available");
   return messages ?? [];
 });
 
 export const replyToConversation = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => z.object({ conversationId: idSchema, body: z.string().trim().min(1).max(10000) }).parse(input)).handler(async ({ data, context }) => {
-  const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-  const { error } = await context.supabase.from("messages").insert({ conversation_id: data.conversationId, sender_type: isAdmin ? "admin" : "expert", body: data.body });
+  const role = await requireConversationAccess(context.supabase, context.userId, data.conversationId);
+  const { error } = await context.supabase.from("messages").insert({ conversation_id: data.conversationId, sender_type: role, body: data.body });
   if (error) throw new Error("You cannot reply to this conversation");
   return { ok: true };
 });
