@@ -13,7 +13,7 @@ import { SERVICES } from "@/lib/services";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
-const CATEGORIES = ["All", "Editors", "Designers", "Marketers", "Web Designers", "Ghostwriters", "Translators"] as const;
+const CATEGORIES = ["All", "Editors", "Designers", "Marketers", "Web Designers", "Ghostwriters", "Translators", "Publishing", "Reader Engagement"] as const;
 
 function TeamCard({ member, mediaUrls, stats }: { member: TeamMember; mediaUrls: Record<string, string>; stats?: { review_count: number; average_rating: number } | undefined }) {
   const [failed, setFailed] = useState(false);
