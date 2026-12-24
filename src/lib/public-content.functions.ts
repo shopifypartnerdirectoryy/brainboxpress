@@ -100,6 +100,11 @@ export const getPublicReviews = createServerFn({ method: "GET" })
       console.error("Public review search failed", error.code, error.message);
       return { rows: [], count: 0, page: data.page, pageSize, mediaUrls: {} as Record<string, string> };
     }
-    const mediaUrls = await signPublicMedia((rows ?? []).flatMap((row) => [row.author_photo_path ?? "", row.book_cover_path ?? ""]));
-    return { rows: rows ?? [], count: count ?? 0, page: data.page, pageSize, mediaUrls };
+    const [{ data: genreRows, error: genreError }, mediaUrls] = await Promise.all([
+      db.from("reviews").select("genre").eq("published", true),
+      signPublicMedia((rows ?? []).flatMap((row) => [row.author_photo_path ?? "", row.book_cover_path ?? ""])),
+    ]);
+    if (genreError) console.error("Public review genre lookup failed", genreError.code, genreError.message);
+    const genres = [...new Set((genreRows ?? []).map((row) => row.genre).filter(Boolean))].sort((left, right) => left.localeCompare(right));
+    return { rows: rows ?? [], count: count ?? 0, page: data.page, pageSize, mediaUrls, genres };
   });
