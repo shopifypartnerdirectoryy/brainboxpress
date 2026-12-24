@@ -175,7 +175,7 @@ export function AdminWorkspace() {
       const ready = rows.map((row) => row.values);
       const unique = new Map<string, typeof ready[number]>();
       for (const row of ready) {
-        const key = String(row.review_text).trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+        const key = String(row.review_text).trim().replace(/\s+/g, " ").toLocaleLowerCase();
         if (!unique.has(key)) unique.set(key, row);
       }
       let imported = 0;
