@@ -96,6 +96,16 @@ export const replyToConversation = createServerFn({ method: "POST" }).middleware
 export const assignConversation = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => z.object({ conversationId: idSchema, expertId: idSchema.nullable(), status: z.enum(["open", "waiting", "closed"]) }).parse(input)).handler(async ({ data, context }) => {
   const { data: allowed } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!allowed) throw new Error("Administrator access required");
+  if (data.expertId) {
+    const { data: member, error: memberError } = await context.supabase
+      .from("team_members")
+      .select("user_id")
+      .eq("id", data.expertId)
+      .maybeSingle();
+    if (memberError || !member?.user_id) throw new Error("Choose a team member with a linked expert account");
+    const { data: isExpert, error: roleError } = await context.supabase.rpc("has_role", { _user_id: member.user_id, _role: "expert" });
+    if (roleError || !isExpert) throw new Error("The selected team member does not have an active expert account");
+  }
   const { error } = await context.supabase.from("conversations").update({ assigned_expert_id: data.expertId, status: data.status }).eq("id", data.conversationId);
   if (error) throw new Error("Could not update the conversation");
   return { ok: true };
