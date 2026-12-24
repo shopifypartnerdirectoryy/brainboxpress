@@ -108,17 +108,43 @@ export function AdminWorkspace() {
       const rows = parsed.data.map((source, index) => {
         const row = Object.fromEntries(Object.entries(source).map(([key, value]) => [key, (value ?? "").trim()])) as Record<string, string>;
         const serviceText = row.service_id || row.service || row.service_category || row.suggested_service_category || "";
+        const categoryServiceMap: Record<string, string> = {
+          "book publishing & manuscript preparation": "kdp-publishing-assistance",
+          "amazon kdp & book optimization": "amazon-kdp-optimization",
+          "tiktok & instagram book features": "tiktok-book-feature",
+          "book trailer creation & visual storytelling": "book-trailer",
+          "3d book mockups & cover presentation": "book-mockup",
+          "social media management & author branding": "social-media-management",
+          "author websites & website redesign": "website-design",
+          "email marketing & author newsletters": "email-marketing",
+          "goodreads & book discovery": "goodreads-listopia",
+          "book challenges & reader engagement": "book-challenge",
+          "audiobook production & audio services": "audiobook",
+          "book launch campaigns & marketing strategy": "book-launch-campaign",
+          "arc reader coordination & review management": "arc-reader-coordination",
+          "book translation & book-to-screen adaptation": "book-translation",
+          "author support, communication & long-term growth": "author-branding",
+          "free book visibility & author exposure": "discoverability-optimization",
+          "author presence & professional identity": "author-branding",
+          "reader reach & audience development": "discoverability-optimization",
+          "book cover design & creative direction": "book-cover-design",
+          "book interior formatting & typesetting": "book-formatting",
+          "manuscript editing & proofreading": "book-editing",
+          "book description, blurbs & promotional copy": "amazon-kdp-optimization",
+          "book metadata & digital store presentation": "amazon-kdp-optimization",
+          "author expert directory & professional guidance": "author-branding",
+          "customer experience & project communication": "author-branding",
+        };
         const matchedService = SERVICES.find((item) => item.id === serviceText || item.title.toLowerCase() === serviceText.toLowerCase());
-        const serviceId = matchedService?.id || row.service_id || "";
-        const rating = row.rating ? Number(row.rating) : NaN;
+        const serviceId = matchedService?.id || categoryServiceMap[serviceText.toLowerCase()] || "";
+        const rating = row.rating ? Number(row.rating) : 5;
         const missing = [
           !row.author_name && "author_name",
-          !row.book_title && "book_title",
           !row.genre && "genre",
-          !serviceId && "service_id (or a recognised service name)",
+          !serviceId && "service_id (or a recognised service category)",
           !row.review_text && "review_text",
           (!Number.isInteger(rating) || rating < 1 || rating > 5) && "rating (1–5)",
-          !/^\\d{4}-\\d{2}-\\d{2}$/.test(row.review_date || "") && "review_date (YYYY-MM-DD)",
+          (row.review_date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(row.review_date)) && "review_date (YYYY-MM-DD)",
         ].filter(Boolean);
         return {
           index: index + 2,
@@ -126,12 +152,12 @@ export function AdminWorkspace() {
           values: {
             ...DEFAULTS.reviews,
             author_name: row.author_name || "",
-            book_title: row.book_title || "",
+            book_title: row.book_title || null,
             genre: row.genre || "",
             service_id: serviceId,
             review_text: row.review_text || "",
             rating,
-            review_date: row.review_date || "",
+            review_date: row.review_date || null,
             published: false,
             expert_id: row.expert_id || null,
             author_photo_path: row.author_photo_path || null,
