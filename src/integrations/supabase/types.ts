@@ -18,7 +18,7 @@ export type Database = {
         Row: {
           author_name: string | null
           book_link: string | null
-          book_title: string
+          book_title: string | null
           budget: string | null
           client_request_id: string
           created_at: string
@@ -41,7 +41,7 @@ export type Database = {
         Insert: {
           author_name?: string | null
           book_link?: string | null
-          book_title: string
+          book_title: string | null
           budget?: string | null
           client_request_id: string
           created_at?: string
@@ -319,14 +319,14 @@ export type Database = {
           author_name: string
           author_photo_path: string | null
           book_cover_path: string | null
-          book_title: string
+          book_title: string | null
           created_at: string
           expert_id: string | null
           genre: string
           id: string
           published: boolean
           rating: number
-          review_date: string
+          review_date: string | null
           review_text: string
           service_id: string
           updated_at: string
@@ -336,14 +336,14 @@ export type Database = {
           author_name: string
           author_photo_path?: string | null
           book_cover_path?: string | null
-          book_title: string
+          book_title: string | null
           created_at?: string
           expert_id?: string | null
           genre: string
           id?: string
           published?: boolean
           rating: number
-          review_date: string
+          review_date: string | null
           review_text: string
           service_id: string
           updated_at?: string
