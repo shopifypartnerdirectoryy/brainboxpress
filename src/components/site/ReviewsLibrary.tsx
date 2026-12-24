@@ -61,13 +61,13 @@ export function ReviewsLibrary() {
             const long = review.review_text.length > 240;
             const shown = expanded === review.id || !long ? review.review_text : `${review.review_text.slice(0, 240)}…`;
             return <li key={review.id} className="flex flex-col border-t-2 border-gold bg-card p-6 shadow-editorial">
-              <div className="flex items-center justify-between gap-4"><Stars rating={review.rating} /><time className="text-xs text-muted-foreground" dateTime={review.review_date}>{new Date(`${review.review_date}T00:00:00Z`).toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}</time></div>
+              <div className="flex items-center justify-between gap-4"><Stars rating={review.rating} />{review.review_date ? <time className="text-xs text-muted-foreground" dateTime={review.review_date}>{new Date(`${review.review_date}T00:00:00Z`).toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}</time> : <span className="text-xs text-muted-foreground">Date not provided</span>}</div>
               <blockquote className="mt-5 flex-1 leading-relaxed text-charcoal">“{shown}”</blockquote>
               {long && <button type="button" onClick={() => setExpanded(expanded === review.id ? null : review.id)} className="mt-3 self-start text-xs font-semibold text-navy underline decoration-gold underline-offset-4">{expanded === review.id ? "Read Less" : "Read More"}</button>}
               <div className="mt-6 flex items-center gap-4 border-t border-border pt-5">
-                {photo ? <img src={photo} alt={`${review.author_name}, author of ${review.book_title}`} className="h-12 w-12 rounded-full object-cover" loading="lazy" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-navy font-serif text-gold">{initials(review.author_name)}</span>}
-                <div><p className="font-semibold text-navy">{review.author_name}</p><p className="text-sm text-muted-foreground">{review.book_title} · {review.genre}</p></div>
-                {cover && <img src={cover} alt={`Cover of ${review.book_title}`} className="ml-auto h-16 w-12 object-cover" loading="lazy" />}
+                {photo ? <img src={photo} alt={`${review.author_name}, Brainbox Press reviewer`} className="h-12 w-12 rounded-full object-cover" loading="lazy" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-navy font-serif text-gold">{initials(review.author_name)}</span>}
+                <div><p className="font-semibold text-navy">{review.author_name}</p><p className="text-sm text-muted-foreground">{review.book_title || "Book title not provided"} · {review.genre}</p></div>
+                {cover && <img src={cover} alt={`Cover of ${review.book_title ?? "book"}`} className="ml-auto h-16 w-12 object-cover" loading="lazy" />}
               </div>
               <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-gold-deep">{getService(review.service_id)?.title ?? review.service_id}</p>
             </li>;
