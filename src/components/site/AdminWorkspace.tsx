@@ -144,7 +144,7 @@ export function AdminWorkspace() {
           !serviceId && "service_id (or a recognised service category)",
           !row.review_text && "review_text",
           (!Number.isInteger(rating) || rating < 1 || rating > 5) && "rating (1–5)",
-          (row.review_date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(row.review_date)) && "review_date (YYYY-MM-DD)",
+          (row.review_date && !/^\d{4}-\d{2}-\d{2}$/.test(row.review_date)) && "review_date (YYYY-MM-DD)",
         ].filter(Boolean);
         return {
           index: index + 2,
