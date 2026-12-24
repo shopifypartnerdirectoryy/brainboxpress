@@ -32,7 +32,7 @@ export function ReviewsLibrary() {
   const query = { page, author, book, service: service === "all" ? "" : service, genre: genre === "all" ? "" : genre, rating: rating === "all" ? 0 : Number(rating), search: "" };
   const { data, isLoading } = useQuery({ queryKey: ["public-reviews", query], queryFn: () => fetchReviews({ data: query }) });
   const rows = data?.rows ?? [];
-  const genres = [...new Set(rows.map((row) => row.genre))].sort();
+  const genres = data?.genres ?? [];
   const pages = Math.max(1, Math.ceil((data?.count ?? 0) / (data?.pageSize ?? 12)));
   const stats = content?.reviewStats;
   const update = (setter: (value: string) => void) => (value: string) => { setter(value); setPage(1); };
