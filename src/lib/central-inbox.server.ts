@@ -35,13 +35,43 @@ export async function recordInboxSubmission(input: InboxSubmission) {
     .single();
 
   if (error?.code === "23505") {
-    const { data: existing } = await supabaseAdmin
+    const { data: existing, error: lookupError } = await supabaseAdmin
       .from("conversations")
       .select("id")
       .eq("client_request_id", input.requestId)
       .eq("visitor_key", input.visitorKey)
       .single();
-    return existing ? { conversationId: existing.id, visitorKey: input.visitorKey } : null;
+
+    if (lookupError || !existing) return null;
+
+    // A previous attempt may have created the conversation but failed before its
+    // first message was persisted. Complete that partial submission on retry.
+    const { data: firstMessage, error: messageLookupError } = await supabaseAdmin
+      .from("messages")
+      .select("id")
+      .eq("conversation_id", existing.id)
+      .eq("sender_type", "visitor")
+      .limit(1)
+      .maybeSingle();
+
+    if (messageLookupError) {
+      console.error("Failed to verify the initial inbox message", messageLookupError.code, messageLookupError.message);
+      return null;
+    }
+
+    if (!firstMessage) {
+      const { error: retryMessageError } = await supabaseAdmin.from("messages").insert({
+        conversation_id: existing.id,
+        sender_type: "visitor",
+        body: input.message,
+      });
+      if (retryMessageError) {
+        console.error("Failed to recover initial inbox message", retryMessageError.code, retryMessageError.message);
+        return null;
+      }
+    }
+
+    return { conversationId: existing.id, visitorKey: input.visitorKey };
   }
   if (error || !conversation) {
     console.error("Failed to create inbox conversation", error?.code, error?.message);
