@@ -95,7 +95,7 @@ export const getPublicReviews = createServerFn({ method: "GET" })
     if (data.service) query = query.eq("service_id", data.service);
     if (data.genre) query = query.eq("genre", data.genre);
     if (data.rating) query = query.eq("rating", data.rating);
-    const { data: rows, count, error } = await query.order("review_date", { ascending: false }).range(from, from + pageSize - 1);
+    const { data: rows, count, error } = await query.order("review_date", { ascending: false, nullsFirst: false }).range(from, from + pageSize - 1);
     if (error) {
       console.error("Public review search failed", error.code, error.message);
       return { rows: [], count: 0, page: data.page, pageSize, mediaUrls: {} as Record<string, string> };
